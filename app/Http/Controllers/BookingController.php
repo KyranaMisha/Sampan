@@ -41,41 +41,32 @@ class BookingController extends Controller
     {
         // Validasi timer 3 menit
         $expiresAt = session('booking_expires_at');
-
         if (!$expiresAt || now()->timestamp > $expiresAt) {
             session()->forget(['booking_expires_at', 'booking_jadwal_id']);
-            return redirect()
-                ->route('jadwal')
-                ->withErrors(['error' => 'Waktu pengisian habis (3 menit). Silakan pilih jadwal kembali.']);
+            return redirect()->route('jadwal')
+                ->withErrors(['error' => 'Waktu pengisian habis. Silakan pilih jadwal kembali.']);
         }
 
         $validated = $request->validate([
             'jadwal_id'      => 'required|integer|exists:jadwal,id',
             'nama_penumpang' => 'required|string|max:100',
             'no_hp'          => 'required|string|max:20',
-            'jumlah_tiket'   => 'required|integer|min:1|max:20',
+            'jumlah_tiket'   => 'required|integer|min:1|max:5',
+            'penumpang'      => 'nullable|array',
+            'penumpang.*'    => 'nullable|string|max:100',
         ], [
-            'jadwal_id.required'      => 'Jadwal tidak valid.',
-            'jadwal_id.exists'        => 'Jadwal tidak ditemukan.',
-            'nama_penumpang.required' => 'Nama penumpang wajib diisi.',
+            'nama_penumpang.required' => 'Nama pemesan wajib diisi.',
             'no_hp.required'          => 'Nomor HP wajib diisi.',
             'jumlah_tiket.required'   => 'Jumlah tiket wajib dipilih.',
-            'jumlah_tiket.min'        => 'Minimal 1 tiket.',
-            'jumlah_tiket.max'        => 'Maksimal 20 tiket per transaksi.',
+            'jumlah_tiket.max'        => 'Maksimal 5 tiket per transaksi.',
         ]);
 
         try {
-            $booking = DB::transaction(function () use ($validated) {
-
-
-                $jadwal = Jadwal::with('kapal.tarif')
-                    ->lockForUpdate()
-                    ->findOrFail($validated['jadwal_id']);
+            $booking = DB::transaction(function () use ($validated, $request) {
+                $jadwal = Jadwal::with('kapal.tarif')->lockForUpdate()->findOrFail($validated['jadwal_id']);
 
                 if ($jadwal->kursi_tersedia < $validated['jumlah_tiket']) {
-                    throw new \Exception(
-                        'Kursi tidak mencukupi. Tersisa: ' . $jadwal->kursi_tersedia . ' kursi.'
-                    );
+                    throw new \Exception('Kursi tidak mencukupi. Tersisa: ' . $jadwal->kursi_tersedia . ' kursi.');
                 }
 
                 $tarif = $jadwal->kapal->tarif;
@@ -84,14 +75,11 @@ class BookingController extends Controller
                 }
 
                 $total = $tarif->harga_tiket * $validated['jumlah_tiket'];
-
-                // Kurangi kursi tersedia
                 $jadwal->decrement('kursi_tersedia', $validated['jumlah_tiket']);
 
-                // Generate kode booking 
-                $kodeBooking = 'SPK-' . strtoupper(Str::random(8)) . '-' . now()->format('dmy');
+                // Format kode booking: SPK-MMDD-XXXX
+                $kodeBooking = 'SPK-' . now()->format('md') . '-' . strtoupper(Str::random(4));
 
-                // Simpan booking ke database
                 $booking = Booking::create([
                     'kode_booking'      => $kodeBooking,
                     'nama_penumpang'    => $validated['nama_penumpang'],
@@ -103,25 +91,33 @@ class BookingController extends Controller
                     'status_pembayaran' => 'belum_bayar',
                 ]);
 
-                // Generate & simpan QR Code
                 $qrPath = $this->generateQrCode($booking, $jadwal);
                 $booking->update(['qr_code_path' => $qrPath]);
 
                 return $booking;
             });
 
-            // Hapus session timer setelah booking berhasil
+            session(['penumpang_no_hp' => $booking->no_hp]);
+
             session()->forget(['booking_expires_at', 'booking_jadwal_id']);
 
-            return redirect()
-                ->route('booking.konfirmasi', $booking->kode_booking)
-                ->with('success', 'Booking berhasil! Tunjukkan tiket ini kepada petugas di pelabuhan.');
+            return redirect()->route('booking.konfirmasi', $booking->kode_booking);
 
         } catch (\Exception $e) {
-            return back()
-                ->withInput()
-                ->withErrors(['error' => $e->getMessage()]);
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * Halaman E-Tiket dengan QR Code.
+     */
+    public function tiket(string $kode)
+    {
+        $booking = Booking::with(['jadwal.kapal', 'jadwal.rute'])
+            ->where('kode_booking', strtoupper($kode))
+            ->firstOrFail();
+
+        return view('booking.tiket', compact('booking'));
     }
 
     /**

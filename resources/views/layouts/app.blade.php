@@ -284,14 +284,20 @@
         <ul class="navbar-nav">
             <li>
                 <a href="{{ route('beranda') }}"
-                   class="nav-link {{ request()->routeIs('beranda') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('beranda') ? 'active' : '' }}">
                     <i class="bi bi-house-door"></i> Beranda
                 </a>
             </li>
             <li>
                 <a href="{{ route('jadwal') }}"
-                   class="nav-link {{ request()->routeIs('jadwal') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('jadwal') ? 'active' : '' }}">
                     <i class="bi bi-calendar3"></i> Jadwal
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('tiket.cari') }}"
+                class="nav-link {{ request()->routeIs('tiket.*') ? 'active' : '' }}">
+                    <i class="bi bi-ticket-perforated"></i> Tiket Saya
                 </a>
             </li>
         </ul>
@@ -305,8 +311,9 @@
 
 {{-- MOBILE MENU --}}
 <div class="mobile-menu">
-    <a href="{{ route('beranda') }}" class="nav-link"><i class="bi bi-house-door"></i> Beranda</a>
-    <a href="{{ route('jadwal') }}"  class="nav-link"><i class="bi bi-calendar3"></i> Jadwal</a>
+    <a href="{{ route('beranda') }}"    class="nav-link"><i class="bi bi-house-door"></i> Beranda</a>
+    <a href="{{ route('jadwal') }}"     class="nav-link"><i class="bi bi-calendar3"></i> Jadwal</a>
+    <a href="{{ route('tiket.cari') }}" class="nav-link"><i class="bi bi-ticket-perforated"></i> Tiket Saya</a>
 </div>
 
 {{-- FLASH MESSAGES --}}

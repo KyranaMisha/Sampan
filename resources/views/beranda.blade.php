@@ -3,191 +3,164 @@
 
 @section('content')
 
-{{-- HERO --}}
+{{-- HERO SECTION --}}
 <section class="hero">
     <div class="container">
-        <div style="display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;">
-            <div class="hero-content">
-                <div class="hero-badge">
-                    <span class="dot"></span>
-                    Pelabuhan Sleko, Cilacap
-                </div>
-                <h1 class="hero-title">
-                    Booking Tiket Kapal
-                    <span class="highlight">Sleko → Kampung Laut</span>
-                </h1>
-                <p class="hero-sub">
-                    Pesan tiket penyeberangan secara online. Kursi terjamin, pembayaran mudah langsung di pelabuhan saat keberangkatan.
+        <div class="hero-content">
+
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Kawasan Segara Anakan, Cilacap
+            </div>
+
+            <h1 class="hero-title">
+                Pelabuhan Sleko
+                <span class="highlight">→ Kampung Laut</span>
+            </h1>
+
+            <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:32px;font-size:.875rem;color:rgba(255,255,255,.7);">
+                <span><i class="bi bi-clock" style="margin-right:5px;"></i>± 45 menit</span>
+                <span><i class="bi bi-geo-alt" style="margin-right:5px;"></i>± 12 km</span>
+                <span><i class="bi bi-ship" style="margin-right:5px;"></i>Perahu Compreng</span>
+            </div>
+
+            {{-- DATE PICKER --}}
+            <div style="background:white;border-radius:var(--radius-xl);padding:24px;max-width:660px;box-shadow:var(--shadow-lg);">
+                <p style="font-size:.875rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;">
+                    Pilih tanggal penyeberangan
                 </p>
-                <div class="hero-actions">
-                    <a href="{{ route('jadwal') }}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-calendar3"></i> Lihat Jadwal
+
+                <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+                    @foreach($tanggalPicker as $tgl)
+                    <a href="{{ route('jadwal', ['tanggal' => $tgl['tanggal']]) }}"
+                       style="flex-shrink:0;width:62px;text-align:center;padding:12px 8px;border-radius:12px;text-decoration:none;transition:all .2s;
+                              {{ $tgl['is_today'] ? 'background:var(--primary);color:white;' : 'background:var(--bg);color:var(--text-primary);border:1.5px solid var(--border);' }}"
+                       onmouseover="{{ $tgl['is_today'] ? '' : "this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" }}"
+                       onmouseout="{{ $tgl['is_today'] ? '' : "this.style.borderColor='var(--border)';this.style.color='var(--text-primary)'" }}">
+                        <div style="font-size:.72rem;font-weight:600;opacity:{{ $tgl['is_today'] ? '1' : '.6' }};margin-bottom:4px;">
+                            {{ $tgl['hari_singkat'] }}
+                        </div>
+                        <div style="font-size:1.3rem;font-weight:800;font-family:'Poppins',sans-serif;line-height:1;">
+                            {{ $tgl['hari_angka'] }}
+                        </div>
+                        <div style="font-size:.72rem;opacity:{{ $tgl['is_today'] ? '1' : '.6' }};margin-top:4px;">
+                            {{ $tgl['bulan_singkat'] }}
+                        </div>
                     </a>
-                    <a href="#jadwal-tersedia" class="btn btn-lg" style="background:rgba(255,255,255,.12);color:white;border:1.5px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
-                        <i class="bi bi-ticket-perforated"></i> Pesan Tiket
-                    </a>
+                    @endforeach
                 </div>
+
+                <a href="{{ route('jadwal', ['tanggal' => today()->format('Y-m-d')]) }}"
+                   class="btn btn-primary"
+                   style="width:100%;margin-top:16px;padding:14px;font-size:1rem;border-radius:var(--radius);justify-content:center;">
+                    Lihat Jadwal Kapal <i class="bi bi-arrow-right" style="margin-left:4px;"></i>
+                </a>
             </div>
-            <div class="hero-visual d-none d-lg-block" style="display:none;">
-                <i class="bi bi-ship hero-ship-icon"></i>
-            </div>
+
         </div>
     </div>
     <div class="hero-wave"></div>
 </section>
 
-{{-- WEATHER STRIP --}}
+{{-- CUACA STRIP --}}
 <section class="weather-strip">
     <div class="container">
         <div class="weather-inner">
-            <div class="weather-status {{ $cuaca['status_layar']['class'] === 'success' ? '' : ($cuaca['status_layar']['class'] === 'warning' ? 'ws-warning' : 'ws-danger') }}"
-                 style="background:{{ $cuaca['status_layar']['class'] === 'success' ? 'var(--accent-light)' : ($cuaca['status_layar']['class'] === 'warning' ? 'var(--warning-light)' : 'var(--danger-light)') }};
-                        color:{{ $cuaca['status_layar']['class'] === 'success' ? '#15803D' : ($cuaca['status_layar']['class'] === 'warning' ? '#92400E' : '#991B1B') }};">
+            {{-- Status Layar --}}
+            <div class="weather-status"
+                 style="background:{{ $cuaca['status_layar']['bg'] }};color:{{ $cuaca['status_layar']['color'] }};">
                 <i class="bi bi-{{ $cuaca['status_layar']['icon'] }}"></i>
                 {{ $cuaca['status_layar']['label'] }}
             </div>
 
+            <div style="width:1px;height:32px;background:var(--border);"></div>
+
+            {{-- Ikon cuaca --}}
             <div class="weather-item">
-                <img src="https://openweathermap.org/img/wn/{{ $cuaca['ikon'] }}@2x.png" width="38" alt="" style="margin:-6px 0;">
+                <img src="{{ $cuaca['ikon_url'] }}" width="36" alt="" style="margin:-4px 0;">
                 <div>
-                    <div class="weather-item-val">{{ $cuaca['suhu'] }}°C</div>
-                    <div class="weather-item-label">{{ $cuaca['kondisi'] }}</div>
+                    <div class="weather-item-val">{{ $cuaca['kondisi'] }}</div>
+                    <div class="weather-item-label">Perairan Sleko – Kampung Laut</div>
                 </div>
             </div>
 
-            <div style="width:1px;height:36px;background:var(--border);"></div>
+            <div style="width:1px;height:32px;background:var(--border);"></div>
 
+            {{-- Tinggi gelombang --}}
             <div class="weather-item">
-                <i class="bi bi-wind" style="color:var(--primary);font-size:1.1rem;"></i>
-                <div>
-                    <div class="weather-item-val">{{ $cuaca['kecepatan_angin'] }} m/s</div>
-                    <div class="weather-item-label">Angin {{ $cuaca['arah_angin'] }}</div>
-                </div>
-            </div>
-
-            <div class="weather-item">
-                <i class="bi bi-tsunami" style="color:#6366F1;font-size:1.1rem;"></i>
+                <i class="bi bi-tsunami" style="color:#6366F1;font-size:1.15rem;"></i>
                 <div>
                     <div class="weather-item-val">{{ $cuaca['tinggi_ombak'] }}</div>
-                    <div class="weather-item-label">Tinggi Ombak</div>
+                    <div class="weather-item-label">Tinggi Gelombang</div>
                 </div>
             </div>
 
+            {{-- Angin --}}
             <div class="weather-item">
-                <i class="bi bi-droplet-half" style="color:var(--primary);font-size:1.1rem;"></i>
+                <i class="bi bi-wind" style="color:var(--primary);font-size:1.15rem;"></i>
                 <div>
-                    <div class="weather-item-val">{{ $cuaca['kelembapan'] }}%</div>
-                    <div class="weather-item-label">Kelembapan</div>
+                    <div class="weather-item-val">{{ $cuaca['kecepatan_angin'] }} m/s</div>
+                    <div class="weather-item-label">Kecepatan Angin</div>
                 </div>
             </div>
 
-            <div class="weather-update" style="margin-left:auto;">
-                <i class="bi bi-clock" style="margin-right:4px;"></i>
-                Diperbarui {{ $cuaca['terakhir_update'] }} WIB
+            {{-- Suhu --}}
+            <div class="weather-item">
+                <i class="bi bi-thermometer-half" style="color:#F59E0B;font-size:1.15rem;"></i>
+                <div>
+                    <div class="weather-item-val">{{ $cuaca['suhu'] }}°C</div>
+                    <div class="weather-item-label">Suhu Udara</div>
+                </div>
+            </div>
+
+            <div class="weather-update">
+                <i class="bi bi-circle-fill" style="font-size:.45rem;color:var(--accent);margin-right:5px;"></i>
+                Data langsung · {{ $cuaca['terakhir_update'] }}
             </div>
         </div>
     </div>
 </section>
 
-{{-- FITUR --}}
+{{-- INFO BAWAH: Pembayaran + Cara Pesan --}}
 <section class="section-sm">
     <div class="container">
-        <div class="grid-4">
-            @foreach([
-                ['bg'=>'var(--primary-light)','color'=>'var(--primary)','icon'=>'phone','title'=>'Booking Online','desc'=>'Pesan tiket dari mana saja tanpa perlu ke pelabuhan terlebih dahulu'],
-                ['bg'=>'var(--accent-light)','color'=>'var(--accent)','icon'=>'qr-code','title'=>'QR Code Tiket','desc'=>'Setiap tiket dilengkapi QR Code unik sebagai bukti pemesanan'],
-                ['bg'=>'var(--warning-light)','color'=>'var(--warning)','icon'=>'cash-coin','title'=>'Bayar di Tempat','desc'=>'Tidak perlu transfer — bayar langsung di loket pelabuhan'],
-                ['bg'=>'#F3E8FF','color'=>'#7C3AED','icon'=>'shield-check','title'=>'Kursi Terjamin','desc'=>'Sistem kami memastikan tidak ada bentrok pemesanan kursi'],
-            ] as $f)
-            <div class="feature-card">
-                <div class="feature-icon" style="background:{{ $f['bg'] }};color:{{ $f['color'] }};">
-                    <i class="bi bi-{{ $f['icon'] }}"></i>
-                </div>
-                <div class="feature-title">{{ $f['title'] }}</div>
-                <p class="feature-desc">{{ $f['desc'] }}</p>
-            </div>
-            @endforeach
-        </div>
-    </div>
-</section>
+        <div class="grid-2" style="gap:24px;">
 
-{{-- JADWAL TERSEDIA --}}
-<section class="section-sm" id="jadwal-tersedia" style="background:var(--bg);">
-    <div class="container">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;">
-            <div>
-                <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--primary);margin-bottom:6px;">Jadwal Kapal</div>
-                <h2 style="font-size:1.5rem;font-weight:800;margin:0;">Keberangkatan Tersedia</h2>
+            {{-- Pembayaran Offline --}}
+            <div style="background:var(--text-primary);border-radius:var(--radius-xl);padding:32px;color:#94A3B8;">
+                <span style="background:#1E293B;color:#94A3B8;font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:18px;display:inline-block;">
+                    Pembayaran Offline
+                </span>
+                <h2 style="font-size:1.4rem;font-weight:800;color:white;margin-bottom:14px;line-height:1.3;">
+                    Bayar langsung di loket pelabuhan
+                </h2>
+                <p style="font-size:.875rem;line-height:1.75;">
+                    Pesan & amankan kursi Anda lewat aplikasi sekarang. Pembayaran tunai dilakukan saat tiba di Pelabuhan Sleko sebelum keberangkatan. Tunjukkan e-tiket QR Anda ke petugas.
+                </p>
             </div>
-            <a href="{{ route('jadwal') }}" class="btn btn-ghost">
-                Lihat Semua <i class="bi bi-arrow-right"></i>
-            </a>
-        </div>
 
-        @if($jadwalTersedia->isEmpty())
-        <div class="empty-state">
-            <div class="empty-icon"><i class="bi bi-calendar-x"></i></div>
-            <p>Tidak ada jadwal tersedia saat ini.<br>Silakan cek kembali besok.</p>
-        </div>
-        @else
-        <div class="grid-3">
-            @foreach($jadwalTersedia as $j)
-            <div class="jadwal-card" onclick="window.location='{{ route('booking.form', ['jadwal_id' => $j->id]) }}'">
-                <div class="jadwal-route">
-                    {{ $j->rute->pelabuhan_asal }}
-                    <i class="bi bi-arrow-right" style="margin:0 4px;font-size:.65rem;"></i>
-                    {{ $j->rute->pelabuhan_tujuan }}
-                </div>
-                <div class="jadwal-time">{{ \Carbon\Carbon::parse($j->jam_keberangkatan)->format('H:i') }}</div>
-                <div class="jadwal-date">
-                    <i class="bi bi-calendar3" style="margin-right:4px;color:var(--text-muted);"></i>
-                    {{ $j->tanggal->translatedFormat('l, d F Y') }}
-                </div>
-                <div style="font-size:.82rem;color:var(--text-secondary);">
-                    <i class="bi bi-ship" style="margin-right:5px;"></i>
-                    {{ $j->kapal->nama_kapal }}
-                    {{-- <span class="tag" style="margin-left:6px;">Gate {{ $j->kapal->gate }}</span> --}}
-                </div>
-                <div class="jadwal-meta">
-                    @if($j->kursi_tersedia > 10)
-                    <div class="seat-indicator" style="color:#15803D;">
-                        <span class="seat-dot" style="background:var(--accent);"></span>
-                        {{ $j->kursi_tersedia }} kursi tersedia
+            {{-- Cara Pesan --}}
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:32px;">
+                <h3 style="font-size:1rem;font-weight:700;margin-bottom:20px;color:var(--text-primary);">
+                    Cara pesan tiket
+                </h3>
+                <div style="display:flex;flex-direction:column;gap:16px;">
+                    @foreach([
+                        ['no'=>1,'teks'=>'Pilih tanggal & jam penyeberangan'],
+                        ['no'=>2,'teks'=>'Cek ketersediaan kursi & tentukan jumlah tiket'],
+                        ['no'=>3,'teks'=>'Terima e-tiket QR, bayar di loket saat tiba'],
+                    ] as $step)
+                    <div style="display:flex;align-items:center;gap:16px;">
+                        <div style="width:32px;height:32px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.875rem;flex-shrink:0;">
+                            {{ $step['no'] }}
+                        </div>
+                        <span style="font-size:.875rem;color:var(--text-secondary);font-weight:500;">{{ $step['teks'] }}</span>
                     </div>
-                    @elseif($j->kursi_tersedia > 0)
-                    <div class="seat-indicator" style="color:#92400E;">
-                        <span class="seat-dot" style="background:var(--warning);"></span>
-                        Sisa {{ $j->kursi_tersedia }} kursi
-                    </div>
-                    @else
-                    <div class="seat-indicator" style="color:#991B1B;">
-                        <span class="seat-dot" style="background:var(--danger);"></span>
-                        Kursi habis
-                    </div>
-                    @endif
-                    @if($j->kursi_tersedia > 0)
-                    <a href="{{ route('booking.form', ['jadwal_id' => $j->id]) }}" class="btn btn-primary btn-sm" onclick="event.stopPropagation()">
-                        Pesan <i class="bi bi-arrow-right"></i>
-                    </a>
-                    @else
-                    <span class="badge badge-danger">Penuh</span>
-                    @endif
+                    @endforeach
                 </div>
             </div>
-            @endforeach
-        </div>
-        @endif
-    </div>
-</section>
 
-{{-- CTA --}}
-<section class="section-sm" style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);">
-    <div class="container" style="text-align:center;">
-        <h2 style="font-size:1.7rem;font-weight:800;color:white;margin-bottom:12px;">Siap Menyeberang?</h2>
-        <p style="color:rgba(255,255,255,.75);margin-bottom:28px;font-size:1rem;">Pesan tiket sekarang dan perjalanan Anda terjamin.</p>
-        <a href="{{ route('jadwal') }}" class="btn btn-lg" style="background:white;color:var(--primary);font-weight:700;">
-            <i class="bi bi-ticket-perforated"></i> Pesan Tiket Sekarang
-        </a>
+        </div>
     </div>
 </section>
 

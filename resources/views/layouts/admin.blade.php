@@ -344,55 +344,29 @@
         <span class="sidebar-brand-badge">Admin</span>
     </div>
 
-    <div class="sidebar-nav">
-        <div class="sidebar-section">Utama</div>
-
-        <a href="{{ route('admin.dashboard') }}" class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="bi bi-speedometer2"></i></span>
-            Dashboard
+   <div class="sidebar-nav">
+        <a href="{{ route('admin.dashboard') }}"
+        class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
+            Rekapitulasi
         </a>
 
-        <div class="sidebar-section" style="margin-top:8px;">Manajemen</div>
-
-        <a href="{{ route('admin.kapal.index') }}" class="nav-item {{ request()->routeIs('admin.kapal.*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="bi bi-ship"></i></span>
-            Kapal
+        <a href="{{ route('admin.monitoring') }}"
+        class="nav-item {{ request()->routeIs('admin.monitoring') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="bi bi-eye"></i></span>
+            Monitoring Booking
         </a>
 
-        <a href="{{ route('admin.jadwal.index') }}" class="nav-item {{ request()->routeIs('admin.jadwal.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.kelola-jadwal') }}"
+        class="nav-item {{ request()->routeIs('admin.kelola-jadwal') ? 'active' : '' }}">
             <span class="nav-icon"><i class="bi bi-calendar3"></i></span>
-            Jadwal
+            Kelola Jadwal
         </a>
 
-        <a href="{{ route('admin.tarif.index') }}" class="nav-item {{ request()->routeIs('admin.tarif.*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="bi bi-tags"></i></span>
-            Tarif
-        </a>
-
-        <div class="sidebar-section" style="margin-top:8px;">Transaksi</div>
-
-        <a href="{{ route('admin.booking.index') }}" class="nav-item {{ request()->routeIs('admin.booking.*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="bi bi-ticket-perforated"></i></span>
-            Data Booking
-        </a>
-
-        <a href="{{ route('admin.laporan.index') }}" class="nav-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.laporan.index') }}"
+        class="nav-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
             <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
             Laporan
-        </a>
-
-        <div class="sidebar-section" style="margin-top:8px;">Operasional</div>
-
-        <a href="{{ route('admin.scan-tiket.index') }}" class="nav-item {{ request()->routeIs('admin.scan-tiket.*') ? 'active' : '' }}">
-            <span class="nav-icon"><i class="bi bi-qr-code-scan"></i></span>
-            Scan Tiket
-        </a>
-
-        <div class="sidebar-section" style="margin-top:8px;">Lainnya</div>
-
-        <a href="{{ route('beranda') }}" target="_blank" class="nav-item">
-            <span class="nav-icon"><i class="bi bi-globe2"></i></span>
-            Lihat Website
         </a>
     </div>
 
