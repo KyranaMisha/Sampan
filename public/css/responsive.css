@@ -1,0 +1,362 @@
+/* ============================================================
+   SAMPAN — RESPONSIVE CSS
+   Disesuaikan dengan struktur HTML aktual
+============================================================ */
+
+/* ============================================================
+   1. PUBLIK — WEATHER STRIP
+   Class: .weather-inner, .weather-item, .weather-update
+============================================================ */
+@media (max-width: 768px) {
+    .weather-inner {
+        gap: 14px !important;
+        padding: 0 4px;
+    }
+    .weather-update {
+        margin-left: 0 !important;
+        width: 100%;
+        text-align: right;
+    }
+}
+
+@media (max-width: 480px) {
+    .weather-inner {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+    }
+    /* Separator garis tegak — sembunyikan di mobile */
+    .weather-inner > div[style*="width:1px"] {
+        display: none !important;
+    }
+    .weather-update {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+}
+
+/* ============================================================
+   2. PUBLIK — HERO SECTION
+   Class: .hero, .hero-title, .hero-content
+============================================================ */
+@media (max-width: 640px) {
+    .hero {
+        padding: 80px 0 56px !important;
+    }
+    .hero-title {
+        font-size: 1.85rem !important;
+    }
+}
+
+/* ============================================================
+   3. PUBLIK — SECTION BAWAH BERANDA
+   Grid-2: Pembayaran Offline + Cara Pesan
+============================================================ */
+@media (max-width: 640px) {
+    .section-sm {
+        padding: 32px 0 !important;
+    }
+    /* Grid 2 kolom sudah auto stack via .grid-2 di layout */
+}
+
+/* ============================================================
+   4. PUBLIK — HALAMAN JADWAL
+   Card jadwal pakai inline flex
+============================================================ */
+@media (max-width: 540px) {
+    /* Card jadwal — flex row jadi column */
+    .jadwal-card > div[style*="display:flex"] {
+        flex-direction: column !important;
+        gap: 12px !important;
+    }
+
+    /* Divider vertikal antara jam dan info — sembunyikan */
+    .jadwal-card div[style*="width:1px"][style*="height:52px"] {
+        display: none !important;
+    }
+
+    /* Harga + tombol — rata kiri, bukan kanan */
+    .jadwal-card div[style*="text-align:right"] {
+        text-align: left !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+    }
+
+    /* Tombol Pilih — di kanan */
+    .jadwal-card .btn {
+        flex-shrink: 0 !important;
+    }
+
+    /* Progress bar lebih lebar di mobile */
+    .jadwal-card div[style*="max-width:200px"] {
+        max-width: 100% !important;
+    }
+}
+
+/* ============================================================
+   5. PUBLIK — FORM BOOKING
+   Total + Tombol Submit bawah
+============================================================ */
+@media (max-width: 540px) {
+    #btnSubmit {
+        width: 100% !important;
+        justify-content: center !important;
+        margin-top: 4px !important;
+    }
+
+    /* Div total label + harga — full width */
+    #btnSubmit + div,
+    div:has(#btnSubmit) > div:first-child {
+        width: 100% !important;
+    }
+
+    /* Parent flex wrap */
+    div:has(#btnSubmit) {
+        flex-wrap: wrap !important;
+    }
+}
+
+/* ============================================================
+   6. PUBLIK — E-TIKET
+   Grid 2 kolom detail tiket
+============================================================ */
+@media (max-width: 480px) {
+    /* Grid detail tiket 2 kolom → 1 kolom */
+    .tiket-detail-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Tombol aksi tiket */
+    div[style*="margin-top:18px"] {
+        flex-wrap: wrap !important;
+    }
+
+    div[style*="margin-top:18px"] .btn {
+        flex: 1 !important;
+        min-width: 100px !important;
+        justify-content: center !important;
+    }
+}
+
+/* ============================================================
+   7. ADMIN — SIDEBAR & LAYOUT
+   Sudah ada di admin.blade.php:
+   @media(max-width:768px) sidebar transform translateX(-100%)
+   Kita tambahkan yang kurang saja
+============================================================ */
+@media (max-width: 768px) {
+    /* Content padding lebih kecil */
+    .content {
+        padding: 16px !important;
+    }
+
+    /* Page header — stack vertikal */
+    .page-header-inner {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .page-header-inner .btn,
+    .page-header-inner button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Topbar admin */
+    .topbar {
+        padding: 0 16px !important;
+    }
+}
+
+/* ============================================================
+   8. ADMIN — STAT CARDS
+   Class: .grid-4
+   Di layout sudah ada @media 1200px → 2 kolom
+   Tambahkan: 640px → 1 kolom
+============================================================ */
+@media (max-width: 640px) {
+    .grid-4 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .stat-card {
+        padding: 16px 18px !important;
+    }
+
+    .stat-value {
+        font-size: 1.6rem !important;
+    }
+}
+
+/* ============================================================
+   9. ADMIN — DASHBOARD
+   Grid booking terbaru + jadwal hari ini
+============================================================ */
+@media (max-width: 1024px) {
+    /* Grid 2 kolom dashboard → 1 kolom */
+    div[style*="grid-template-columns:1fr 320px"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Pendapatan banner */
+    div[style*="linear-gradient"][style*="display:flex"][style*="justify-content:space-between"] {
+        flex-direction: column !important;
+        gap: 14px !important;
+    }
+
+    div[style*="linear-gradient"][style*="display:flex"]
+        a[style*="border-radius"] {
+        text-align: center !important;
+        justify-content: center !important;
+    }
+}
+
+/* ============================================================
+   10. ADMIN — TABEL MONITORING
+   Class: .table-wrapper, .table
+   Sudah ada .table-wrapper overflow-x:auto di layout
+   Tambahkan min-width agar tabel tidak gepeng
+============================================================ */
+@media (max-width: 768px) {
+    .table {
+        min-width: 580px !important;
+    }
+
+    /* Filter form — stack vertikal */
+    .filter-bar form {
+        flex-direction: column !important;
+    }
+
+    .filter-bar .filter-field {
+        min-width: 100% !important;
+    }
+
+    .filter-actions {
+        width: 100% !important;
+    }
+
+    .filter-actions .btn {
+        flex: 1 !important;
+        justify-content: center !important;
+    }
+}
+
+/* ============================================================
+   11. PETUGAS — BOARDING
+   Sudah ada di boarding.blade.php langsung
+   Tambahkan yang masih kurang
+============================================================ */
+@media (max-width: 640px) {
+    /* Container petugas */
+    .container[style*="max-width:960px"],
+    div.container {
+        padding: 16px !important;
+    }
+
+    /* Page header petugas — stack */
+    .page-header {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 12px !important;
+    }
+
+    .btn-scan {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Stats 3 kolom → 1 kolom */
+    .stats {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Manifest card */
+    .manifest-card {
+        flex-wrap: wrap !important;
+        padding: 14px 16px !important;
+        gap: 10px !important;
+    }
+
+    .manifest-divider {
+        display: none !important;
+    }
+
+    .manifest-info {
+        width: calc(100% - 80px) !important;
+    }
+
+    .manifest-action {
+        width: 100% !important;
+        padding-top: 8px !important;
+        border-top: 1px solid var(--border) !important;
+    }
+
+    .manifest-action button,
+    .boarded-badge {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* Modal scan — dari bawah layar */
+    .modal-overlay {
+        align-items: flex-end !important;
+        padding: 0 !important;
+    }
+
+    .modal-box {
+        border-radius: 20px 20px 0 0 !important;
+        max-width: 100% !important;
+        max-height: 92vh !important;
+    }
+
+    /* Result actions — stack */
+    .result-actions {
+        flex-direction: column !important;
+    }
+
+    .btn-r {
+        width: 100% !important;
+    }
+}
+
+/* ============================================================
+   12. LOGIN PAGES
+   Split panel: left panel sudah display:none di <900px
+   via inline style di file login
+============================================================ */
+@media (max-width: 480px) {
+    /* Right panel padding lebih kecil di HP kecil */
+    .right-panel {
+        padding: 32px 20px !important;
+    }
+}
+
+/* ============================================================
+   13. FOOTER PUBLIK
+============================================================ */
+@media (max-width: 640px) {
+    .footer {
+        padding: 36px 0 20px !important;
+    }
+
+    .footer-bottom {
+        flex-direction: column !important;
+        text-align: center !important;
+        gap: 6px !important;
+    }
+}
+
+/* ============================================================
+   14. CONTAINER PADDING MOBILE
+============================================================ */
+@media (max-width: 480px) {
+    .container {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+    }
+}

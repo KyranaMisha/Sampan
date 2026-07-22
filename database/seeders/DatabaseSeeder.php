@@ -14,12 +14,24 @@ class DatabaseSeeder extends Seeder
         // USERS (Admin)
         // =============================================
         DB::table('users')->insert([
-            'name'       => 'Admin Sampan',
-            'email'      => 'admin@sampan.id',
-            'password'   => Hash::make('password123'),
-            'role'       => 'admin',
-            'created_at' => now(),
-            'updated_at' => now(),
+            [
+                'name'       => 'Admin Sampan',
+                'username'   => 'admin',
+                'email'      => 'admin@sampan.id',
+                'password'   => Hash::make('password123'),
+                'role'       => 'admin',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name'       => 'Petugas Boarding',
+                'username'   => 'petugas',
+                'email'      => 'petugas@sampan.id',
+                'password'   => Hash::make('petugas123'),
+                'role'       => 'petugas',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
         ]);
 
         // =============================================

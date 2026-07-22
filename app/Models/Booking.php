@@ -12,6 +12,7 @@ class Booking extends Model
     protected $fillable = [
         'kode_booking',
         'nama_penumpang',
+        'detail_penumpang',
         'no_hp',
         'jumlah_tiket',
         'total_harga',
@@ -28,6 +29,7 @@ class Booking extends Model
         'total_harga'      => 'decimal:2',
         'sudah_digunakan'  => 'boolean',
         'digunakan_pada'   => 'datetime',
+        'detail_penumpang' => 'array', // Cast JSON to array
     ];
 
     public function jadwal(): BelongsTo

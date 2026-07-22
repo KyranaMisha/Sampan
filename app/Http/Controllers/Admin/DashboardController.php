@@ -20,18 +20,9 @@ class DashboardController extends Controller
             'dibatalkan'          => Booking::where('status_pembayaran', 'dibatalkan')->count(),
             'total_tiket'         => Booking::where('status_pembayaran', '!=', 'dibatalkan')->sum('jumlah_tiket'),
             'total_pendapatan'    => Booking::where('status_pembayaran', '!=', 'dibatalkan')->sum('total_harga'),
-            'pendapatan_lunas'    => Booking::where('status_pembayaran', 'sudah_bayar')->sum('total_harga'),
             'jadwal_hari_ini'     => Jadwal::whereDate('tanggal', today())->count(),
             'total_kapal'         => Kapal::count(),
         ];
-
-        // Booking per hari (7 hari terakhir)
-        $bookingHarian = Booking::selectRaw('DATE(tanggal_booking) as tanggal, COUNT(*) as total, SUM(jumlah_tiket) as tiket, SUM(total_harga) as pendapatan')
-            ->where('status_pembayaran', '!=', 'dibatalkan')
-            ->whereDate('tanggal_booking', '>=', now()->subDays(6))
-            ->groupBy('tanggal')
-            ->orderBy('tanggal')
-            ->get();
 
         // Booking terbaru
         $bookingTerbaru = Booking::with(['jadwal.kapal', 'jadwal.rute'])
@@ -45,6 +36,6 @@ class DashboardController extends Controller
             ->orderBy('jam_keberangkatan')
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'bookingHarian', 'bookingTerbaru', 'jadwalHariIni'));
+        return view('admin.dashboard', compact('stats', 'bookingTerbaru', 'jadwalHariIni'));
     }
 }

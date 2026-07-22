@@ -143,14 +143,14 @@
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                         {{-- Tombol sesuai status --}}
                         @if($b->status_pembayaran === 'belum_bayar')
-                        <form method="POST" action="{{ route('admin.monitoring.status', $b) }}">
+                        <form method="POST" action="{{ route('admin.monitoring.updateStatus', $b) }}">
                             @csrf @method('PATCH')
                             <input type="hidden" name="status_pembayaran" value="sudah_bayar">
                             <button type="submit" class="btn btn-success btn-sm" style="font-size:.72rem;padding:5px 12px;">
                                 Lunas
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('admin.monitoring.status', $b) }}"
+                        <form method="POST" action="{{ route('admin.monitoring.updateStatus', $b) }}"
                               onsubmit="return confirm('Batalkan booking {{ $b->kode_booking }}?')">
                             @csrf @method('PATCH')
                             <input type="hidden" name="status_pembayaran" value="dibatalkan">
@@ -159,7 +159,7 @@
                             </button>
                         </form>
                         @elseif($b->status_pembayaran === 'sudah_bayar')
-                        <form method="POST" action="{{ route('admin.monitoring.status', $b) }}"
+                        <form method="POST" action="{{ route('admin.monitoring.updateStatus', $b) }}"
                               onsubmit="return confirm('Tandai sebagai selesai?')">
                             @csrf @method('PATCH')
                             <input type="hidden" name="status_pembayaran" value="dibatalkan">

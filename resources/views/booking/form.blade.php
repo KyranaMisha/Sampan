@@ -135,7 +135,7 @@
 
             {{-- TOTAL + SUBMIT --}}
             <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 24px;">
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
                     <div>
                         <div id="totalLabel" style="font-size:.82rem;color:var(--text-muted);">
                             Total (1 tiket × Rp {{ number_format($tarif->harga_tiket, 0, ',', '.') }})
@@ -146,7 +146,7 @@
                         <div style="font-size:.72rem;color:var(--text-muted);margin-top:2px;">Dibayar tunai di loket</div>
                     </div>
                     <button type="submit" class="btn btn-primary" id="btnSubmit"
-                            style="padding:14px 24px;border-radius:var(--radius);font-size:.95rem;white-space:nowrap;flex-shrink:0;">
+                            style="padding:14px 24px;border-radius:var(--radius);font-size:.95rem;white-space:nowrap;flex-shrink:0;width:100%;">
                         Pesan & Amankan Kursi <i class="bi bi-arrow-right" style="margin-left:4px;"></i>
                     </button>
                 </div>
