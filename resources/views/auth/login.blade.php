@@ -226,12 +226,12 @@
         </button>
     </form>
 
-    <div class="demo-box">
+    {{-- <div class="demo-box">
         <div class="demo-label">
             <i class="bi bi-key" style="margin-right:4px;"></i> Kredensial Demo
         </div>
         <div>Email: <code>admin@sampan.id</code> · Sandi: <code>password123</code></div>
-    </div>
+    </div> --}}
 
     <div class="login-footer">
         <p>Bukan admin? <a href="{{ route('petugas.login') }}">Login Petugas</a> · <a href="{{ route('beranda') }}">Halaman Publik</a></p>

@@ -364,6 +364,12 @@
             Kelola Jadwal
         </a>
 
+        <a href="{{ route('admin.kapal.index') }}"
+        class="nav-item {{ request()->routeIs('admin.kapal.*') ? 'active' : '' }}">
+            <span class="nav-icon"><i class="bi bi-ship"></i></span>
+            Kelola Kapal
+        </a>
+
         <a href="{{ route('admin.laporan.index') }}"
         class="nav-item {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
             <span class="nav-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>

@@ -25,20 +25,20 @@ class KelolaJadwalController extends Controller
 
         // Kelompokkan per kapal_id + jam
         $templates = $rawJadwal
-            ->groupBy(function($j) {
+            ->groupBy(function ($j) {
                 return $j->kapal_id . '||' . substr($j->jam_keberangkatan, 0, 5);
             })
-            ->map(function($group) {
+            ->map(function ($group) {
                 $first      = $group->first();
                 $hariAda    = $group->pluck('tanggal')
-                                ->map(fn($d) => Carbon::parse($d)->dayOfWeek)
-                                ->unique()
-                                ->sort()
-                                ->values()
-                                ->toArray();
+                    ->map(fn($d) => Carbon::parse($d)->dayOfWeek)
+                    ->unique()
+                    ->sort()
+                    ->values()
+                    ->toArray();
                 $isPermanen = count($hariAda) === 7;
 
-                $namaHari = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+                $namaHari = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
                 $hariLabel = collect($hariAda)->map(fn($h) => $namaHari[$h])->implode(', ');
 
                 return (object)[
@@ -69,12 +69,14 @@ class KelolaJadwalController extends Controller
         $request->validate([
             'jam'      => 'required|date_format:H:i',
             'kapal_id' => 'required|exists:kapal,id',
-            'kapasitas'=> 'required|integer|min:1',
+            'rute_id'  => 'required|exists:rute,id',
+            'kapasitas' => 'required|integer|min:1',
             'tarif'    => 'required|numeric|min:0',
             'pola'     => 'required|in:permanen,berulang',
         ]);
 
         $kapal = Kapal::findOrFail($request->kapal_id);
+        $rute  = Rute::findOrFail($request->rute_id);
 
         // Update kapasitas kapal
         $kapal->update(['kapasitas_penumpang' => $request->kapasitas]);
@@ -86,25 +88,21 @@ class KelolaJadwalController extends Controller
             Tarif::create(['kapal_id' => $kapal->id, 'harga_tiket' => $request->tarif]);
         }
 
-        // Default rute (Sleko → Kampung Laut)
-        $rute   = Rute::first();
         $jam    = $request->jam . ':00';
         $dibuat = 0;
         $skip   = 0;
 
         if ($request->pola === 'permanen') {
-            // Setiap hari selama 30 hari ke depan
             for ($i = 0; $i < 30; $i++) {
                 $tanggal = today()->addDays($i)->format('Y-m-d');
                 [$dibuat, $skip] = $this->buatJadwal($kapal->id, $rute->id, $tanggal, $jam, $request->kapasitas, $dibuat, $skip);
             }
         } else {
-            // Berulang pada hari tertentu dalam rentang tanggal
             $request->validate([
                 'tanggal_mulai' => 'required|date',
                 'tanggal_akhir' => 'required|date|after_or_equal:tanggal_mulai',
                 'hari_operasi'  => 'required|array|min:1',
-                'hari_operasi.*'=> 'integer|between:0,6',
+                'hari_operasi.*' => 'integer|between:0,6',
             ]);
 
             $hari   = array_map('intval', $request->hari_operasi);

@@ -187,7 +187,7 @@
         <span class="role-badge">
             <i class="bi bi-person-badge-fill"></i> Login Petugas
         </span>
-        <h2>Login Petugas 👋</h2>
+        <h2>Login Petugas</h2>
         <p>Verifikasi boarding & scan tiket penyeberangan.</p>
     </div>
 
@@ -232,12 +232,12 @@
         </button>
     </form>
 
-    <div class="demo-box">
+    {{-- <div class="demo-box">
         <div class="demo-label">
             <i class="bi bi-key" style="margin-right:4px;"></i> Kredensial Demo
         </div>
         <div>Pengguna: <code>petugas</code> · Sandi: <code>petugas123</code></div>
-    </div>
+    </div> --}}
 
     <div class="login-footer">
         <p>Bukan petugas? <a href="{{ route('login') }}">Login Admin</a> · <a href="{{ route('beranda') }}">Halaman Publik</a></p>

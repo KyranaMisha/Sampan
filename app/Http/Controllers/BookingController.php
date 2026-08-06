@@ -74,8 +74,9 @@ class BookingController extends Controller
                 }
 
                 $total       = $tarif->harga_tiket * $validated['jumlah_tiket'];
-                $kodeBooking = 'SPK-' . now()->format('md') . '-' . strtoupper(Str::random(4));
-
+                do {
+                    $kodeBooking = 'SPK-' . now()->format('md') . '-' . strtoupper(Str::random(4));
+                } while (Booking::where('kode_booking', $kodeBooking)->exists());
                 // Bersihkan array nama penumpang dari nilai kosong
                 $detailPenumpang = array_values(
                     array_filter(

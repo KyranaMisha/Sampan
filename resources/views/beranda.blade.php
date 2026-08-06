@@ -8,11 +8,6 @@
     <div class="container">
         <div class="hero-content">
 
-            <div class="hero-badge">
-                <span class="dot"></span>
-                Kawasan Segara Anakan, Cilacap
-            </div>
-
             <h1 class="hero-title">
                 Pelabuhan Sleko
                 <span class="highlight">→ Kampung Laut</span>
@@ -21,16 +16,16 @@
             <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:32px;font-size:.875rem;color:rgba(255,255,255,.7);">
                 <span><i class="bi bi-clock" style="margin-right:5px;"></i>± 45 menit</span>
                 <span><i class="bi bi-geo-alt" style="margin-right:5px;"></i>± 12 km</span>
-                <span><i class="bi bi-ship" style="margin-right:5px;"></i>Perahu Compreng</span>
+                <span><i class="bi bi-boat" style="margin-right:5px;"></i>Kapal Motor</span>
             </div>
 
             {{-- DATE PICKER --}}
-            <div style="background:white;border-radius:var(--radius-xl);padding:24px;max-width:660px;box-shadow:var(--shadow-lg);">
+            <div style="background:white;border-radius:var(--radius-xl);padding:24px;max-width:600px;box-shadow:var(--shadow-lg);">
                 <p style="font-size:.875rem;font-weight:600;color:var(--text-primary);margin-bottom:16px;">
                     Pilih tanggal penyeberangan
                 </p>
 
-                <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+                <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:12px;">
                     @foreach($tanggalPicker as $tgl)
                     <a href="{{ route('jadwal', ['tanggal' => $tgl['tanggal']]) }}"
                        style="flex-shrink:0;width:62px;text-align:center;padding:12px 8px;border-radius:12px;text-decoration:none;transition:all .2s;
@@ -47,6 +42,26 @@
                             {{ $tgl['bulan_singkat'] }}
                         </div>
                     </a>
+                    @endforeach
+                </div>
+
+                <div style="display:flex;gap:8px;margin-bottom:2px;flex-wrap:wrap;">
+                    @foreach($rutes as $r)
+                    <label style="flex:1;min-width:140px;cursor:pointer;">
+                        <input type="radio"
+                            name="rute_pilih"
+                            value="{{ $r->id }}"
+                            id="rute_{{ $r->id }}"
+                            style="display:none;"
+                            onchange="updateRute({{ $r->id }})">
+                        <div class="rute-option" id="rute-card-{{ $r->id }}"
+                            style="padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);
+                                    background:var(--bg);text-align:center;transition:all .2s;
+                                    font-size:.82rem;font-weight:600;color:var(--text-secondary);">
+                            <i class="bi bi-arrow-right-circle" style="margin-right:5px;"></i>
+                            {{ $r->pelabuhan_asal }} → {{ $r->pelabuhan_tujuan }}
+                        </div>
+                    </label>
                     @endforeach
                 </div>
 
@@ -163,5 +178,68 @@
         </div>
     </div>
 </section>
+
+@push('scripts')
+<script>
+let tanggalDipilih = '{{ today()->format('Y-m-d') }}';
+let ruteDipilih    = null;
+
+function updateRute(ruteId) {
+    ruteDipilih = ruteId;
+
+    // Update visual rute card
+    document.querySelectorAll('[id^="rute-card-"]').forEach(function(el) {
+        el.style.background     = 'var(--bg)';
+        el.style.borderColor    = 'var(--border)';
+        el.style.color          = 'var(--text-secondary)';
+    });
+
+    var selected = document.getElementById('rute-card-' + ruteId);
+    if (selected) {
+        selected.style.background  = 'var(--primary-light)';
+        selected.style.borderColor = 'var(--primary)';
+        selected.style.color       = 'var(--primary-dark)';
+    }
+
+    updateBtnLink();
+}
+
+function pilihTanggal(tanggal) {
+    tanggalDipilih = tanggal;
+
+    // Update visual tanggal
+    document.querySelectorAll('[id^="tgl-"]').forEach(function(el) {
+        el.style.background = 'var(--bg)';
+        el.style.color      = 'var(--text-primary)';
+        el.style.border     = '1.5px solid var(--border)';
+    });
+
+    var selected = document.getElementById('tgl-' + tanggal);
+    if (selected) {
+        selected.style.background = 'var(--primary)';
+        selected.style.color      = 'white';
+        selected.style.border     = 'none';
+    }
+
+    updateBtnLink();
+}
+
+function updateBtnLink() {
+    var btn    = document.getElementById('btnLihatJadwal');
+    var params = '?tanggal=' + tanggalDipilih;
+    if (ruteDipilih) params += '&rute_id=' + ruteDipilih;
+    btn.href = '{{ route('jadwal') }}' + params;
+}
+
+// Auto pilih rute pertama
+document.addEventListener('DOMContentLoaded', function() {
+    var firstRute = document.querySelector('input[name="rute_pilih"]');
+    if (firstRute) {
+        firstRute.checked = true;
+        updateRute(firstRute.value);
+    }
+});
+</script>
+@endpush
 
 @endsection

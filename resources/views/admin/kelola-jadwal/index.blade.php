@@ -179,6 +179,18 @@
             </select>
         </div>
 
+        <div class="kj-form-group">
+            <label class="kj-label">Rute</label>
+            <select id="fjRute" class="kj-input">
+                <option value="">— Pilih rute —</option>
+                @foreach($rutes as $r)
+                <option value="{{ $r->id }}">
+                    {{ $r->pelabuhan_asal }} → {{ $r->pelabuhan_tujuan }}
+                </option>
+                @endforeach
+            </select>
+        </div>
+
         <div class="kj-row-2">
             <div class="kj-form-group">
                 <label class="kj-label">Kapasitas kursi</label>
@@ -279,6 +291,7 @@ function tutupModal() {
     document.getElementById('fjKapal').value     = '';
     document.getElementById('fjKapasitas').value = '';
     document.getElementById('fjTarif').value     = '';
+    document.getElementById('fjRute').value = '';
     setPola('permanen');
     document.querySelectorAll('.kj-hari-btn').forEach(b => b.classList.remove('active'));
     isEditMode = false;
@@ -353,9 +366,11 @@ async function simpanJadwal() {
     const kapalId  = document.getElementById('fjKapal').value;
     const kapasitas= document.getElementById('fjKapasitas').value;
     const tarif    = document.getElementById('fjTarif').value;
+    const ruteId = document.getElementById('fjRute').value;
+
 
     if (!jam || !kapalId || !kapasitas || !tarif) {
-        showToast('Semua field wajib diisi.', 'error');
+        showToast('Semua field wajib diisi termasuk rute.', 'error');
         return;
     }
 
@@ -372,7 +387,7 @@ async function simpanJadwal() {
     btn.textContent = 'Menyimpan...';
 
     const body = {
-        jam, kapal_id: kapalId, kapasitas, tarif, pola: polaSaat,
+        jam, kapal_id: kapalId, rute_id:  ruteId, kapasitas, tarif, pola: polaSaat,
     };
 
     if (polaSaat === 'berulang') {

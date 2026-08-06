@@ -19,11 +19,31 @@
             {{ $tanggalDipilih->translatedFormat('D, d M') }}
         </p>
 
+        {{-- FILTER RUTE --}}
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <a href="{{ route('jadwal', ['tanggal' => $tanggalDipilih->format('Y-m-d')]) }}"
+            style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+                    border-radius:999px;font-size:.82rem;font-weight:600;text-decoration:none;
+                    transition:all .2s;
+                    {{ !$ruteDipilih ? 'background:var(--primary);color:white;' : 'background:var(--surface);color:var(--text-secondary);border:1.5px solid var(--border);' }}">
+                <i class="bi bi-grid"></i> Semua Rute
+            </a>
+            @foreach($rutes as $r)
+            <a href="{{ route('jadwal', ['tanggal' => $tanggalDipilih->format('Y-m-d'), 'rute_id' => $r->id]) }}"
+            style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+                    border-radius:999px;font-size:.82rem;font-weight:600;text-decoration:none;
+                    transition:all .2s;
+                    {{ $ruteDipilih && $ruteDipilih->id === $r->id ? 'background:var(--primary);color:white;' : 'background:var(--surface);color:var(--text-secondary);border:1.5px solid var(--border);' }}">
+                <i class="bi bi-arrow-right-circle"></i>
+                {{ $r->pelabuhan_asal }} → {{ $r->pelabuhan_tujuan }}
+            </a>
+            @endforeach
+        </div>
+
         {{-- DATE PICKER --}}
         <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:28px;">
             @foreach($tanggalPicker as $tgl)
-            <a href="{{ route('jadwal', ['tanggal' => $tgl['tanggal']]) }}"
-               style="flex-shrink:0;width:58px;text-align:center;padding:10px 6px;border-radius:12px;text-decoration:none;transition:all .2s;
+            <a href="{{ route('jadwal', array_filter(['tanggal' => $tgl['tanggal'], 'rute_id' => request('rute_id')])) }}"               style="flex-shrink:0;width:58px;text-align:center;padding:10px 6px;border-radius:12px;text-decoration:none;transition:all .2s;
                       {{ $tgl['is_selected'] ? 'background:var(--primary);color:white;' : 'background:var(--surface);color:var(--text-primary);border:1.5px solid var(--border);' }}"
                onmouseover="{{ $tgl['is_selected'] ? '' : "this.style.borderColor='var(--primary)';this.style.color='var(--primary)'" }}"
                onmouseout="{{ $tgl['is_selected'] ? '' : "this.style.borderColor='var(--border)';this.style.color='var(--text-primary)'" }}">

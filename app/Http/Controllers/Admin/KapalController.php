@@ -10,70 +10,83 @@ class KapalController extends Controller
 {
     public function index()
     {
-        $kapal = Kapal::with('tarif')->withCount('jadwal')->paginate(10);
-        return view('admin.kapal.index', compact('kapal'));
-    }
-
-    public function create()
-    {
-        return view('admin.kapal.form', ['kapal' => null]);
+        $kapals = Kapal::with('tarif')->orderBy('nama_kapal')->get();
+        return view('admin.kapal.index', compact('kapals'));
     }
 
     public function store(Request $request)
     {
-        // ============================================================
-        // VALIDASI — hanya dua field, tidak ada gate sama sekali
-        // ============================================================
-        $validated = $request->validate([
-            'nama_kapal'          => 'required|string|max:100',
-            'kapasitas_penumpang' => 'required|integer|min:1|max:60',
+        $request->validate([
+            'nama_kapal'          => 'required|string|max:100|unique:kapal,nama_kapal',
+            'kapasitas_penumpang' => 'required|integer|min:1|max:500',
         ], [
             'nama_kapal.required'          => 'Nama kapal wajib diisi.',
-            'nama_kapal.string'            => 'Nama kapal harus berupa teks.',
-            'nama_kapal.max'               => 'Nama kapal maksimal 100 karakter.',
-            'kapasitas_penumpang.required' => 'Kapasitas penumpang wajib diisi.',
-            'kapasitas_penumpang.integer'  => 'Kapasitas harus berupa angka bulat.',
-            'kapasitas_penumpang.min'      => 'Kapasitas minimal 1 penumpang.',
-            'kapasitas_penumpang.max'      => 'Kapasitas maksimal 60 penumpang.',
+            'nama_kapal.unique'            => 'Nama kapal sudah digunakan.',
+            'kapasitas_penumpang.required' => 'Kapasitas wajib diisi.',
+            'kapasitas_penumpang.min'      => 'Kapasitas minimal 1.',
         ]);
 
-        Kapal::create($validated);
+        Kapal::create([
+            'nama_kapal'          => $request->nama_kapal,
+            'kapasitas_penumpang' => $request->kapasitas_penumpang,
+        ]);
 
-        return redirect()
-            ->route('admin.kapal.index')
-            ->with('success', 'Kapal "' . $validated['nama_kapal'] . '" berhasil ditambahkan.');
-    }
-
-    public function edit(Kapal $kapal)
-    {
-        return view('admin.kapal.form', compact('kapal'));
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Kapal "' . $request->nama_kapal . '" berhasil ditambahkan.',
+        ]);
     }
 
     public function update(Request $request, Kapal $kapal)
     {
-        $validated = $request->validate([
-            'nama_kapal'          => 'required|string|max:100',
-            'kapasitas_penumpang' => 'required|integer|min:1|max:60',
+        $request->validate([
+            'nama_kapal'          => 'required|string|max:100|unique:kapal,nama_kapal,' . $kapal->id,
+            'kapasitas_penumpang' => 'required|integer|min:1|max:500',
         ], [
-            'nama_kapal.required'          => 'Nama kapal wajib diisi.',
-            'kapasitas_penumpang.required' => 'Kapasitas penumpang wajib diisi.',
-            'kapasitas_penumpang.min'      => 'Kapasitas minimal 1 penumpang.',
+            'nama_kapal.required' => 'Nama kapal wajib diisi.',
+            'nama_kapal.unique'   => 'Nama kapal sudah digunakan.',
         ]);
 
-        $kapal->update($validated);
+        $kapal->update([
+            'nama_kapal'          => $request->nama_kapal,
+            'kapasitas_penumpang' => $request->kapasitas_penumpang,
+        ]);
 
-        return redirect()
-            ->route('admin.kapal.index')
-            ->with('success', 'Data kapal "' . $validated['nama_kapal'] . '" berhasil diperbarui.');
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Kapal berhasil diperbarui.',
+        ]);
     }
 
     public function destroy(Kapal $kapal)
     {
+        // Cek apakah kapal punya jadwal mendatang dengan booking
+        $adaBooking = $kapal->jadwal()
+            ->where('tanggal', '>=', today())
+            ->whereHas('booking')
+            ->exists();
+
+        if ($adaBooking) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Kapal tidak bisa dihapus karena masih memiliki booking aktif.',
+            ], 422);
+        }
+
         $namaKapal = $kapal->nama_kapal;
+
+        // Hapus jadwal mendatang yang tidak ada booking
+        $kapal->jadwal()->where('tanggal', '>=', today())->whereDoesntHave('booking')->delete();
+
+        // Hapus tarif
+        $kapal->tarif()->delete();
+
+        // Hapus kapal
         $kapal->delete();
 
-        return redirect()
-            ->route('admin.kapal.index')
-            ->with('success', 'Kapal "' . $namaKapal . '" berhasil dihapus.');
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Kapal "' . $namaKapal . '" berhasil dihapus.',
+        ]);
     }
 }

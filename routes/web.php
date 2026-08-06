@@ -11,6 +11,8 @@ use App\Http\Controllers\Admin\ScanTiketController;
 use App\Http\Controllers\Petugas\BoardingController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\KapalController;
+
 
 // ============================================================
 // HALAMAN PUBLIK (Penumpang)
@@ -58,6 +60,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/scan-tiket',           [ScanTiketController::class, 'index'])->name('scan-tiket');
     Route::post('/scan-tiket/verify',   [ScanTiketController::class, 'verify'])->name('scan-tiket.verify');
     Route::post('/scan-tiket/{booking}/mark-paid', [ScanTiketController::class, 'markPaid'])->name('scan-tiket.markPaid');
+    Route::get('/kapal',              [KapalController::class, 'index'])->name('kapal.index');
+    Route::post('/kapal',             [KapalController::class, 'store'])->name('kapal.store');
+    Route::put('/kapal/{kapal}',      [KapalController::class, 'update'])->name('kapal.update');
+    Route::delete('/kapal/{kapal}',   [KapalController::class, 'destroy'])->name('kapal.destroy');
 });
 
 // ============================================================
